@@ -9,9 +9,9 @@ JSON local simulado -> AuditorAgent ----\
 - **Simulation/network:** carga JSON local; no abre sockets ni inspecciona interfaces.
 - **AuditorAgent:** analiza configuración declarada: credenciales iniciales, antigüedad y segmento.
 - **MonitorAgent:** detecta patrones sobre eventos sintéticos.
-- **AnalystAgent:** correlaciona, asigna riesgo y solicita referencias CVE para hallazgos altos/críticos.
+- **AnalystAgent:** correlaciona hallazgos y anomalías por `device_id`, sin aplicar una ventana de tiempo; asigna riesgo mediante la matriz documentada y conserva los eventos de dispositivos fuera del inventario.
+- **RiskService:** calcula el nivel por dispositivo a partir de la máxima severidad del Auditor y del Monitor. Las referencias CVE no alteran el riesgo mientras no se verifiquen producto y versión.
 - **CVEService:** NVD solo con opt-in; ante error/no resultado usa identificadores `CVE-SIM-*`, claramente inventados.
-- **RiskService:** severidad base más factores documentados, limitado a 1.0.
 
 ## Extensión futura de LLM
 

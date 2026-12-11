@@ -17,10 +17,11 @@ def test_dashboard_renders_the_simulated_assessment():
     assert "IoT Security Multiagent" in app.title[0].value
     assert [metric.label for metric in app.metric] == [
         "Riesgo global",
-        "Puntuación máxima",
-        "Hallazgos",
+        "Dispositivos",
+        "Hallazgos y anomalías",
     ]
-    assert app.metric[0].value.lower() == expected_report["overall_risk"]
-    assert app.metric[1].value == f'{expected_report["risk_score"]:.2f}'
+    assert app.metric[0].value == expected_report["overall_risk"]
+    assert int(app.metric[1].value) == expected_report["total_devices"]
     assert int(app.metric[2].value) == expected_report["total_findings"]
-    assert len(app.expander) == expected_report["total_findings"]
+    assert len(app.expander) == expected_report["total_devices"]
+    assert "Puntuación máxima" not in [metric.label for metric in app.metric]
