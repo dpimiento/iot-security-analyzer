@@ -1,0 +1,28 @@
+{
+  "firmware_reference_versions": [
+    {
+      "vendor": "Example Devices",
+      "model": "TV-SIM-1",
+      "version": "1.1.0"
+    },
+    {
+      "vendor": "Example Wearables",
+      "model": "WATCH-SIM-2",
+      "version": "2.2.0"
+    },
+    {
+      "vendor": "Example Vision",
+      "model": "CAM-SIM-3",
+      "version": "1.0.0"
+    },
+    {
+      "vendor": "Example Sensors",
+      "model": "SENSOR-SIM-4",
+      "version": "2.4.1"
+    }
+  ],
+  "authorized_sources": [
+    "192.0.2.1",
+    "198.51.100.10"
+  ]
+}
