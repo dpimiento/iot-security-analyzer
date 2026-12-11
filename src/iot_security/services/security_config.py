@@ -10,12 +10,14 @@ from typing import Mapping
 DEFAULT_SECURITY_CONFIG = (
     Path(__file__).resolve().parents[3] / "config" / "security_rules.json"
 )
+DEFAULT_LOGIN_FAILED_THRESHOLD = 5
 
 
 @dataclass(frozen=True)
 class SecurityConfig:
     firmware_reference_versions: Mapping[tuple[str, str], str]
     authorized_sources: frozenset[str]
+    login_failed_threshold: int = DEFAULT_LOGIN_FAILED_THRESHOLD
 
 
 def parse_numeric_version(version: str) -> tuple[int, ...]:
@@ -65,7 +67,19 @@ def load_security_config(path: str | Path = DEFAULT_SECURITY_CONFIG) -> Security
     ):
         raise ValueError("authorized_sources must be a list of non-empty strings")
 
+    login_failed_threshold = payload.get(
+        "login_failed_threshold",
+        DEFAULT_LOGIN_FAILED_THRESHOLD,
+    )
+    if (
+        isinstance(login_failed_threshold, bool)
+        or not isinstance(login_failed_threshold, int)
+        or login_failed_threshold < 1
+    ):
+        raise ValueError("login_failed_threshold must be a positive integer")
+
     return SecurityConfig(
         references,
         frozenset(source.strip().casefold() for source in raw_sources),
+        login_failed_threshold,
     )

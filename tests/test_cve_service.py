@@ -164,3 +164,14 @@ def test_external_disabled_without_fixture_reports_disabled():
     assert result["status"] == "disabled"
     assert result["source"] == "disabled"
     assert result["records"] == []
+
+
+def test_simulated_references_can_be_disabled_for_evaluation():
+    result = CVEService(include_simulated=False).lookup(
+        "smart_tv",
+        "Example Devices",
+        "TV-SIM-1",
+    )
+
+    assert result["status"] == "disabled"
+    assert result["records"] == []

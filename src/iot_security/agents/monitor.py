@@ -1,5 +1,9 @@
 from iot_security.models import Event, Finding
-from iot_security.services.security_config import SecurityConfig, load_security_config
+from iot_security.services.security_config import (
+ DEFAULT_LOGIN_FAILED_THRESHOLD,
+ SecurityConfig,
+ load_security_config,
+)
 
 
 def _event_evidence(event: Event) -> dict:
@@ -16,7 +20,7 @@ def _event_evidence(event: Event) -> dict:
 class MonitorAgent:
  """Flags known patterns in supplied simulated event logs."""
 
- FAILED_LOGIN_THRESHOLD = 5
+ FAILED_LOGIN_THRESHOLD = DEFAULT_LOGIN_FAILED_THRESHOLD
 
  def __init__(self, config: SecurityConfig | None = None):
   self.config = config if config is not None else load_security_config()
@@ -24,7 +28,7 @@ class MonitorAgent:
  def assess(self, events: list[Event]) -> list[Finding]:
   findings = []
   for e in events:
-   if e.event_type == "login_failed" and e.count >= self.FAILED_LOGIN_THRESHOLD:
+   if e.event_type == "login_failed" and e.count >= self.config.login_failed_threshold:
        findings.append(Finding(
            "MonitorAgent",
            e.device_id,

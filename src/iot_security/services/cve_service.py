@@ -79,6 +79,14 @@ SIMULATED_CVES = {
 }
 
 
+def build_cve_query(device_type: str, vendor: str = "", model: str = "") -> str:
+    return " ".join(
+        value.strip()
+        for value in (device_type, vendor, model)
+        if value and value.strip()
+    )
+
+
 class CVEService:
     BASE_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
@@ -87,10 +95,12 @@ class CVEService:
         enable_external: bool = False,
         timeout: float = 3.0,
         cache_path: str | Path | None = None,
+        include_simulated: bool = True,
     ):
         self.enable_external = enable_external
         self.timeout = timeout
         self.cache_path = Path(cache_path) if cache_path else DEFAULT_CACHE_PATH
+        self.include_simulated = include_simulated
 
     def lookup(
         self,
@@ -99,20 +109,20 @@ class CVEService:
         model: str = "",
         limit: int = 3,
     ) -> CVEQueryResult:
-        query = " ".join(
-            value.strip()
-            for value in (device_type, vendor, model)
-            if value and value.strip()
-        )
+        query = build_cve_query(device_type, vendor, model)
         queried_at = datetime.now(timezone.utc).isoformat()
 
         if not self.enable_external:
             records = [
                 CVERecord(**vars(vulnerability))
-                for vulnerability in SIMULATED_CVES.get(
-                    device_type.lower().replace(" ", "_"),
-                    [],
-                )[:limit]
+                for vulnerability in (
+                    SIMULATED_CVES.get(
+                        device_type.lower().replace(" ", "_"),
+                        [],
+                    )[:limit]
+                    if self.include_simulated
+                    else []
+                )
             ]
             return {
                 "status": "simulated" if records else "disabled",

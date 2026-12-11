@@ -27,3 +27,4 @@ def test_security_config_loads_product_references_and_authorized_sources(tmp_pat
         ("example devices", "tv-sim-1"): "2.10.0"
     }
     assert config.authorized_sources == frozenset({"192.0.2.1"})
+    assert config.login_failed_threshold == 5
