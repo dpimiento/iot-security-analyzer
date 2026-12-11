@@ -1,19 +1,66 @@
-"""Transparent deterministic risk scoring; simulated evidence only."""
-SEVERITY_WEIGHT = {"critical": 1.0, "high": 0.8, "medium": 0.5, "low": 0.2, "info": 0.0}
-def score_finding(severity: str, evidence: dict | None = None) -> tuple[float, str]:
-    evidence = evidence or {}
-    base = SEVERITY_WEIGHT.get(severity.lower(), 0.0)
-    factors = []
-    if evidence.get("default_password"): factors.append(("default credential", 0.25))
-    if evidence.get("stale_firmware"): factors.append(("firmware older than 90 days", 0.15))
-    if evidence.get("anomalous_events"): factors.append(("anomalous simulated events", 0.2))
-    score = min(1.0, base + sum(v for _, v in factors))
-    explanation = f"Base severity {severity}={base:.2f}"
-    if factors: explanation += "; added " + ", ".join(f"{name} (+{value:.2f})" for name, value in factors)
-    return round(score, 2), explanation + f"; capped score={score:.2f}."
-def risk_label(score: float) -> str:
-    if score >= .8: return "critical"
-    if score >= .6: return "high"
-    if score >= .35: return "medium"
-    if score > 0: return "low"
-    return "info"
+"""Risk classification using the project's discrete vulnerability/anomaly matrix."""
+
+from collections.abc import Iterable, Mapping
+
+from iot_security.models import Finding
+
+
+VULNERABILITY_LEVELS = {
+    "critical": "alta",
+    "high": "alta",
+    "medium": "media",
+    "low": "baja",
+    "info": "ninguna",
+}
+
+ANOMALY_LEVELS = {
+    "critical": "alta",
+    "high": "alta",
+    "medium": "media",
+    "info": "ninguna",
+}
+
+LEVEL_ORDER = {"ninguna": 0, "baja": 1, "media": 2, "alta": 3}
+
+RISK_MATRIX: Mapping[str, Mapping[str, str]] = {
+    "ninguna": {"ninguna": "Bajo", "media": "Medio", "alta": "Medio"},
+    "baja": {"ninguna": "Bajo", "media": "Medio", "alta": "Medio"},
+    "media": {"ninguna": "Medio", "media": "Medio", "alta": "Alto"},
+    "alta": {"ninguna": "Medio", "media": "Alto", "alta": "Alto"},
+}
+
+
+def _maximum_level(
+    findings: Iterable[Finding],
+    severity_levels: Mapping[str, str],
+    dimension_name: str,
+) -> str:
+    levels = []
+    for finding in findings:
+        severity = finding.severity.casefold()
+        try:
+            levels.append(severity_levels[severity])
+        except KeyError as exc:
+            raise ValueError(
+                f"Unsupported {dimension_name} severity: {finding.severity}"
+            ) from exc
+    return max(levels, key=LEVEL_ORDER.__getitem__, default="ninguna")
+
+
+def vulnerability_level(findings: Iterable[Finding]) -> str:
+    """Return the maximum vulnerability level from Auditor findings only."""
+    return _maximum_level(findings, VULNERABILITY_LEVELS, "vulnerability")
+
+
+def anomaly_level(findings: Iterable[Finding]) -> str:
+    """Return the maximum anomaly level supported by the risk matrix."""
+    return _maximum_level(findings, ANOMALY_LEVELS, "anomaly")
+
+
+def calculate_risk(vulnerability: str, anomaly: str) -> str:
+    try:
+        return RISK_MATRIX[vulnerability][anomaly]
+    except KeyError as exc:
+        raise ValueError(
+            f"Unsupported risk dimensions: vulnerability={vulnerability}, anomaly={anomaly}"
+        ) from exc

@@ -11,4 +11,3 @@ class Finding:
     severity: str = "info"
     evidence: dict = field(default_factory=dict)
     vulnerabilities: tuple[Vulnerability, ...] = ()
-    risk_score: float = 0.0

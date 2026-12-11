@@ -2,6 +2,17 @@ from iot_security.models import Event, Finding
 from iot_security.services.security_config import SecurityConfig, load_security_config
 
 
+def _event_evidence(event: Event) -> dict:
+    return {
+        "event_type": event.event_type,
+        "count": event.count,
+        "details": event.details,
+        "source": event.source,
+        "destination": event.destination,
+        "timestamp": event.timestamp,
+    }
+
+
 class MonitorAgent:
  """Flags known patterns in supplied simulated event logs."""
 
@@ -21,7 +32,7 @@ class MonitorAgent:
            f"{e.count} fallos de inicio de sesión en el escenario.",
            "Revisar el registro de prueba y habilitar límites de intentos.",
            "medium",
-           {"anomalous_events": True, "event_type": e.event_type, "count": e.count},
+           {"anomalous_events": True, **_event_evidence(e)},
        ))
    elif e.event_type == "unknown_service" and e.count > 0:
        findings.append(Finding(
@@ -31,7 +42,7 @@ class MonitorAgent:
            f"{e.count} observaciones simuladas de servicio desconocido.",
            "Validar inventario y desactivar servicios innecesarios.",
            "medium",
-           {"anomalous_events": True, "event_type": e.event_type, "count": e.count},
+           {"anomalous_events": True, **_event_evidence(e)},
        ))
 
    source = e.source.strip().casefold()
@@ -43,12 +54,6 @@ class MonitorAgent:
            f"Origen declarado no autorizado: {e.source}.",
            "Validar el origen y actualizar la lista de fuentes autorizadas si corresponde.",
            "high",
-           {
-               "anomalous_events": True,
-               "event_type": e.event_type,
-               "source": e.source,
-               "destination": e.destination,
-               "timestamp": e.timestamp,
-           },
+           {"anomalous_events": True, **_event_evidence(e)},
        ))
   return findings
