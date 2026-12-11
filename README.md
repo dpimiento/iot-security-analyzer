@@ -1,24 +1,38 @@
-# IoT Security Analyzer — Etapa 1
+# IoT Security Analyzer
 
-Base del proyecto para trabajar con un inventario y eventos **completamente simulados**. Esta etapa define los modelos `Device`, `Event` y `Vulnerability`, validaciones iniciales, un escenario JSON de ejemplo y pruebas unitarias. No se conecta a dispositivos ni redes reales.
+Prototipo académico y defensivo en Python para analizar inventarios y eventos IoT **completamente simulados**. No escanea redes, no se conecta a dispositivos y no ejecuta exploits.
 
-## Estructura de esta etapa
+## Funcionalidad
 
-```text
-data/simulated_scenario.json       # Smart TV, smartwatch, cámara IP y sensor ficticios
-src/iot_security/models/           # Device, Event y Vulnerability
-tests/test_models.py               # Pruebas de construcción y validación
-README.md
-requirements.txt
-pyproject.toml
-.gitignore
+- `AuditorAgent`: revisa credenciales predeterminadas, firmware frente a referencias por producto o antigüedad, segmento y servicios HTTP/Telnet declarados.
+- `MonitorAgent`: identifica ráfagas de login fallido, servicios desconocidos y orígenes no autorizados en eventos sintéticos.
+- `AnalystAgent`: entrega un resultado por dispositivo, conserva evidencias y recomendaciones, identifica correlación y reporta eventos de dispositivos fuera del inventario.
+- `RiskService`: calcula el riesgo con la matriz documentada en [docs/architecture.md](docs/architecture.md). Los datos CVE se muestran como referencias y no cambian el riesgo.
+- `CVEService`: consulta NVD solo con opt-in, informa el estado de cada consulta y usa una caché JSON versionada. Los registros `CVE-SIM-*` son ilustrativos, no vulnerabilidades detectadas.
+- Dashboard Streamlit: permite elegir escenarios simulados, revisar detalle, inventario, anomalías y resultados de evaluación existentes.
+- Evaluador offline: calcula métricas, riesgo, correlación, tiempos, ablación y sensibilidad. Las pruebas mockean las solicitudes HTTP.
+
+## Preparar el entorno en Windows
+
+Instala Python 3.10 o superior y abre PowerShell desde la raíz del repositorio:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 ```
 
-Los modelos están en `src/iot_security/models/`. `Device.from_dict()` acepta los registros JSON y convierte `protocols` en una tupla. Las validaciones comprueban campos requeridos, booleanos, contadores positivos y puntuaciones de vulnerabilidad en el rango 0–10. Los identificadores `CVE-SIM-*` son ejemplos sintéticos, no CVE reales.
+Si PowerShell bloquea la activación del entorno, permite scripts locales en la terminal actual y vuelve a activarlo:
 
-## Ubuntu/Linux: crear y activar el entorno
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
 
-Desde la raíz del repositorio:
+Sin activar el entorno, invoca `.\.venv\Scripts\python.exe` en lugar de `python`.
+
+## Preparar el entorno en Ubuntu/Linux
 
 ```bash
 sudo apt update
@@ -29,57 +43,70 @@ python -m pip install --upgrade pip
 python -m pip install -e '.[dev]'
 ```
 
-Al terminar, `deactivate` sale del entorno virtual. Para activarlo de nuevo, vuelve a ejecutar `source .venv/bin/activate` desde la raíz.
+No copies `.venv` entre sistemas operativos; crea un entorno independiente en cada uno.
 
-## Windows 11: preparar el entorno
+## Ejecutar y probar
 
-Instala **Python 3.10 o superior** desde [python.org](https://www.python.org/downloads/windows/) y activa la opción **Add Python to PATH** durante la instalación. Abre la carpeta del proyecto en VS Code y selecciona una terminal **PowerShell**. Ejecuta desde la raíz:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-```
-
-Si PowerShell bloquea la activación del entorno, permite scripts locales solo para la terminal actual y vuelve a activarlo:
+Ejecuta una evaluación local de un escenario:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+python -m iot_security.main --scenario data/scenarios/normal.json
 ```
 
-También puedes continuar sin activar el entorno invocando directamente `\.venv\Scripts\python.exe` en los comandos siguientes.
-
-### Pruebas en Windows
-
-Con el entorno activado:
-
-```powershell
-python -m pytest -v
-```
-
-### Ejecutar la aplicación en Windows
+El escenario general también se puede ejecutar sin `--scenario`:
 
 ```powershell
 python -m iot_security.main
+```
+
+Para ejecutar el dashboard:
+
+```powershell
 streamlit run dashboard/app.py
 ```
 
-El proyecto no depende de rutas absolutas del equipo; ejecuta los comandos desde la carpeta raíz. No copies `.venv` entre Linux y Windows: crea el entorno por separado en cada sistema operativo.
+Para correr la suite:
 
-## Ejecutar las pruebas
-
-Con el entorno activado:
-
-```bash
+```powershell
 python -m pytest -v
 ```
 
-## Dependencias
+Los escenarios autocontenidos y sus etiquetas esperadas están en `data/scenarios/` y `data/scenarios/expected/`. Las variantes de evaluación están en `data/scenarios/variants/`.
 
-`requirements.txt` contiene las dependencias de ejecución del repositorio. Las dependencias de desarrollo, incluido `pytest`, se instalan con el extra `dev` del proyecto (`python -m pip install -e '.[dev]'`).
+## Evaluación reproducible
 
-## Alcance
+Desde la raíz del repositorio, ejecuta los cinco escenarios base y las variantes con 30 repeticiones de cada medición:
 
-Los datos de `data/simulated_scenario.json` representan una red doméstica ficticia con una Smart TV, un smartwatch, una cámara IP y un sensor. No contienen credenciales ni direcciones de equipos reales. Las etapas posteriores de agentes, consultas CVE, motor de riesgo, dashboard y LLM quedan fuera de esta especificación de Etapa 1.
+```powershell
+python -m iot_security.evaluation --variants --repeats 30
+```
+
+Sin `--variants`, el evaluador solo usa los escenarios base. `--repeats` acepta un entero positivo y por defecto es `30`. El programa no consulta NVD: compara el análisis sin datos CVE, las referencias simuladas y una caché local de prueba que no requiere red.
+
+Cada ejecución crea `results/<fecha>/` con:
+
+- `metrics.json`: matrices de confusión, métricas por agente y escenario, comparación de riesgos y cambios por correlación.
+- `per_scenario.csv`: etiquetas esperadas y obtenidas por dispositivo.
+- `confusion.csv`: VP, FP, VN, FN, exactitud, precisión, recall y F1.
+- `timings.csv`: mediana y p95 por escenario y modo de consulta.
+- `ablation.csv`: riesgo al quitar individualmente credenciales, firmware, segmento o eventos.
+- `sensitivity.csv`: respuestas para los umbrales 4, 5 y 6 en copias de configuración.
+- `run_info.json`: fecha, commit, versión de Python, hash SHA-256 de `config/security_rules.json` y parámetros.
+
+Los archivos de `results/` son salidas locales ignoradas por Git. El dashboard lee el `metrics.json` más reciente y no recalcula los agentes para esa vista. Las discrepancias detectadas se registran en [docs/experiments/hallazgos.md](docs/experiments/hallazgos.md) a partir de las métricas generadas.
+
+## Consulta NVD opcional
+
+El CLI no habilita NVD de forma predeterminada. Para solicitar una consulta pública explícita:
+
+```powershell
+python -m iot_security.main --scenario data/scenarios/normal.json --external-cve
+```
+
+La consulta usa fabricante, modelo y tipo de dispositivo, tiene timeout de tres segundos y escribe/lee `data/cve_cache.json`. Los errores y las respuestas vacías tienen estados distintos. Una referencia simulada nunca se presenta como una vulnerabilidad confirmada ni modifica el riesgo.
+
+## Archivos de referencia
+
+- [docs/architecture.md](docs/architecture.md): agentes, estados CVE y matriz de riesgo.
+- [docs/experiments/README.md](docs/experiments/README.md): comandos reproducibles y archivos de salida.
+- [config/security_rules.json](config/security_rules.json): referencias de firmware, orígenes autorizados y umbral de login fallido.
