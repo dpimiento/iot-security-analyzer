@@ -29,3 +29,6 @@ def test_dashboard_renders_the_simulated_assessment():
     assert "CVE-SIM" in captions
     assert "ilustrativas por tipo de dispositivo" in captions
     assert "vulnerabilidades detectadas" in captions
+    page_text = " ".join(item.value for item in app.markdown)
+    assert "Estado de consulta CVE" in page_text
+    assert "simulated" in page_text

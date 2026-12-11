@@ -16,4 +16,5 @@ $RECYCLE.BIN/
 build/
 dist/
 results/
+data/cve_cache.json
 .idea/

@@ -35,9 +35,16 @@ class DuplicateCVEReferences:
             "simulated-fallback",
         )
 
-    def lookup(self, keyword):
+    def lookup(self, keyword, vendor="", model=""):
         self.calls.append(keyword)
-        return [self.reference, self.reference]
+        reference = vars(self.reference)
+        return {
+            "status": "simulated",
+            "source": "simulated_fixture",
+            "queried_at": "2026-01-02T03:04:05+00:00",
+            "query": " ".join(value for value in (keyword, vendor, model) if value),
+            "records": [reference, reference],
+        }
 
 
 @pytest.mark.parametrize(
@@ -298,6 +305,8 @@ def test_analyst_keeps_unique_cves_as_device_references_without_scoring_them():
 
     for result in report["devices"]:
         assert result["cve_references"] == [cve_service.reference.__dict__]
+        assert result["cve_status"]["status"] == "simulated"
+        assert result["cve_status"]["query"] == "smart_tv Test T"
         assert result["vulnerability_level"] == "ninguna"
         assert result["risk"] == "Bajo"
         assert all("cve_references" not in finding for finding in result["anomalies"])
@@ -435,8 +444,10 @@ def test_analyst_correlation_uses_device_id_without_a_time_window():
 def test_cve_fallback_is_simulated():
     result = CVEService().lookup("smart_tv")
     assert result
-    assert result[0].source == "simulated-fallback"
-    assert result[0].cve_id.startswith("CVE-SIM-")
+    assert result["status"] == "simulated"
+    assert result["source"] == "simulated_fixture"
+    assert result["records"][0]["source"] == "simulated-fallback"
+    assert result["records"][0]["cve_id"].startswith("CVE-SIM-")
 
 
 def test_analyst_keeps_findings_and_cves_at_device_level():

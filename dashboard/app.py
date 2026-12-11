@@ -13,7 +13,7 @@ st.caption("Evaluación determinista de una red completamente simulada. No se co
 external = st.sidebar.checkbox(
     "Consultar NVD públicamente",
     value=False,
-    help="Opcional: requiere Internet; si falla, se usa el fallback simulado.",
+    help="Opcional: requiere Internet. Si falla, se intenta usar la caché local.",
 )
 scenario = st.sidebar.text_input(
     "Archivo de escenario",
@@ -69,6 +69,15 @@ for result in report["devices"]:
                 st.json(finding["evidence"])
 
         st.markdown("**Referencias CVE (no confirmadas)**")
+        cve_status = result["cve_status"]
+        st.write(
+            f'**Estado de consulta CVE:** {cve_status["status"]} · '
+            f'**Fuente:** {cve_status["source"]}'
+        )
+        st.caption(
+            f'Consulta: {cve_status["query"] or "No ejecutada"} · '
+            f'Fecha: {cve_status["queried_at"]}'
+        )
         if not result["cve_references"]:
             st.write("Sin referencias.")
         else:
