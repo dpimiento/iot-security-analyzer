@@ -166,11 +166,16 @@ def test_firmware_age_boundary_and_missing_reference():
     assert firmware.evidence["update_older_than_90_days"] is True
 
 
-def test_monitor_detects_threshold_as_medium():
-    findings = MonitorAgent().assess([Event("tv-1", "login_failed", 5)])
-    assert len(findings) == 1
-    assert findings[0].severity == "medium"
-    assert MonitorAgent().assess([Event("tv-1", "login_failed", 4)]) == []
+@pytest.mark.parametrize(
+    ("count", "expected_findings"),
+    [(4, 0), (5, 1), (6, 1)],
+)
+def test_monitor_login_failed_threshold_boundary(count, expected_findings):
+    findings = MonitorAgent().assess([Event("tv-1", "login_failed", count)])
+
+    assert len(findings) == expected_findings
+    if findings:
+        assert findings[0].severity == "medium"
 
 
 def test_monitor_preserves_unknown_service_rule_as_medium():

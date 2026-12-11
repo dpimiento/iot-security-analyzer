@@ -1,0 +1,13 @@
+{
+  "scenario": "correlation_variant_01",
+  "devices": [
+    {
+      "device_id": "correlated-camera-variant-01",
+      "auditor_findings": ["outdated_firmware"],
+      "monitor_findings": ["unauthorized_source"],
+      "vulnerability_level": "alta",
+      "anomaly_level": "alta",
+      "risk": "Alto"
+    }
+  ]
+}

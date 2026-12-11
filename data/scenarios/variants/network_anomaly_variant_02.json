@@ -1,0 +1,30 @@
+{
+  "scenario_name": "network_anomaly_variant_02",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "network-watch-variant-02",
+      "name": "Reloj con origen autorizado",
+      "device_type": "smartwatch",
+      "vendor": "Example Wearables",
+      "model": "WATCH-SIM-2",
+      "firmware_version": "2.2.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 20,
+      "services": [],
+      "protocols": ["Bluetooth LE"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "network-watch-variant-02",
+      "event_type": "connection",
+      "count": 1,
+      "details": "Origen alterno autorizado.",
+      "source": "198.51.100.10",
+      "destination": "192.0.2.37",
+      "timestamp": "2026-01-02T10:00:00Z"
+    }
+  ]
+}

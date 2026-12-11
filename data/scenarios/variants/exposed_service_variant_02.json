@@ -1,0 +1,30 @@
+{
+  "scenario_name": "exposed_service_variant_02",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "service-tv-variant-02",
+      "name": "Televisor con HTTP declarado",
+      "device_type": "smart_tv",
+      "vendor": "Example Devices",
+      "model": "TV-SIM-1",
+      "firmware_version": "1.1.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 90,
+      "services": ["HTTP", "MQTT"],
+      "protocols": ["IEEE 802.11 Wi-Fi"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "service-tv-variant-02",
+      "event_type": "telemetry_sent",
+      "count": 1,
+      "details": "Telemetría normal variante.",
+      "source": "198.51.100.10",
+      "destination": "192.0.2.35",
+      "timestamp": "2026-01-02T10:00:00Z"
+    }
+  ]
+}

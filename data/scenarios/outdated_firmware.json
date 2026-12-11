@@ -1,0 +1,30 @@
+{
+  "scenario_name": "outdated_firmware",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "firmware-tv-01",
+      "name": "Televisor con firmware simulado antiguo",
+      "device_type": "smart_tv",
+      "vendor": "Example Devices",
+      "model": "TV-SIM-1",
+      "firmware_version": "1.0.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 60,
+      "services": [],
+      "protocols": ["IEEE 802.11 Wi-Fi"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "firmware-tv-01",
+      "event_type": "telemetry_sent",
+      "count": 1,
+      "details": "Telemetría normal simulada.",
+      "source": "192.0.2.1",
+      "destination": "192.0.2.21",
+      "timestamp": "2026-01-01T10:00:00Z"
+    }
+  ]
+}

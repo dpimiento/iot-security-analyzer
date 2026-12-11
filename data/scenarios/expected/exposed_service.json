@@ -1,0 +1,13 @@
+{
+  "scenario": "exposed_service",
+  "devices": [
+    {
+      "device_id": "service-camera-01",
+      "auditor_findings": ["exposed_service"],
+      "monitor_findings": [],
+      "vulnerability_level": "media",
+      "anomaly_level": "ninguna",
+      "risk": "Medio"
+    }
+  ]
+}
