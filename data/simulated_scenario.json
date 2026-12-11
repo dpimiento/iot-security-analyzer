@@ -1,0 +1,83 @@
+{
+  "scenario_name": "Casa IoT controlada - demostración",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "tv-lab-01",
+      "name": "Smart TV de laboratorio",
+      "device_type": "smart_tv",
+      "vendor": "Example Devices",
+      "model": "TV-SIM-1",
+      "firmware_version": "1.0.0",
+      "uses_default_password": true,
+      "network_segment": "users",
+      "last_update_days": 210,
+      "protocols": [
+        "IEEE 802.11 Wi-Fi"
+      ]
+    },
+    {
+      "id": "watch-lab-01",
+      "name": "Smartwatch de laboratorio",
+      "device_type": "smartwatch",
+      "vendor": "Example Wearables",
+      "model": "WATCH-SIM-2",
+      "firmware_version": "2.1.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 120,
+      "protocols": [
+        "Bluetooth LE",
+        "IEEE 802.11 Wi-Fi"
+      ]
+    },
+    {
+      "id": "camera-lab-01",
+      "name": "Cámara IP simulada",
+      "device_type": "ip_camera",
+      "vendor": "Example Vision",
+      "model": "CAM-SIM-3",
+      "firmware_version": "0.9.2",
+      "uses_default_password": true,
+      "network_segment": "iot",
+      "last_update_days": 365,
+      "protocols": [
+        "IEEE 802.11 Wi-Fi"
+      ]
+    },
+    {
+      "id": "sensor-lab-01",
+      "name": "Sensor ambiental",
+      "device_type": "sensor",
+      "vendor": "Example Sensors",
+      "model": "SENSOR-SIM-4",
+      "firmware_version": "2.4.1",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 20,
+      "protocols": [
+        "IEEE 802.15.4"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "tv-lab-01",
+      "event_type": "login_failed",
+      "count": 8,
+      "details": "Ráfaga sintética de autenticaciones fallidas"
+    },
+    {
+      "device_id": "camera-lab-01",
+      "event_type": "unknown_service",
+      "count": 1,
+      "details": "Servicio de administración ficticio no inventariado"
+    },
+    {
+      "device_id": "sensor-lab-01",
+      "event_type": "telemetry_sent",
+      "count": 10,
+      "details": "Telemetría normal simulada"
+    }
+  ]
+}

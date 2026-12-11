@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iot-security-multiagent"
+version = "0.1.0"
+description = "Deterministic multi-agent IoT security assessment on simulated data"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["streamlit>=1.39,<2", "requests>=2.31,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+iot-security = "iot_security.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
