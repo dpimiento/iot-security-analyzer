@@ -1,0 +1,13 @@
+{
+  "scenario": "normal",
+  "devices": [
+    {
+      "device_id": "normal-sensor-01",
+      "auditor_findings": [],
+      "monitor_findings": [],
+      "vulnerability_level": "ninguna",
+      "anomaly_level": "ninguna",
+      "risk": "Bajo"
+    }
+  ]
+}

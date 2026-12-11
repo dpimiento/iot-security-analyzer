@@ -1,0 +1,13 @@
+{
+  "scenario": "network_anomaly_variant_01",
+  "devices": [
+    {
+      "device_id": "network-camera-variant-01",
+      "auditor_findings": [],
+      "monitor_findings": ["unauthorized_source"],
+      "vulnerability_level": "ninguna",
+      "anomaly_level": "alta",
+      "risk": "Medio"
+    }
+  ]
+}

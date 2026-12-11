@@ -150,12 +150,14 @@ class AnalystAgent:
             anomaly = anomaly_level(anomalies)
             risk = calculate_risk(vulnerability, anomaly)
 
+            cve_result = self.cve_service.lookup(
+                device.device_type,
+                device.vendor,
+                device.model,
+            )
             references = {}
-            for vulnerability_ref in self.cve_service.lookup(device.device_type):
-                references.setdefault(
-                    vulnerability_ref.cve_id,
-                    asdict(vulnerability_ref),
-                )
+            for vulnerability_ref in cve_result["records"]:
+                references.setdefault(vulnerability_ref["cve_id"], vulnerability_ref)
 
             device_results.append({
                 "device_id": device.id,
@@ -173,6 +175,12 @@ class AnalystAgent:
                     anomaly,
                     risk,
                 ),
+                "cve_status": {
+                    "status": cve_result["status"],
+                    "source": cve_result["source"],
+                    "queried_at": cve_result["queried_at"],
+                    "query": cve_result["query"],
+                },
                 "cve_references": list(references.values()),
             })
 

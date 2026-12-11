@@ -1,0 +1,13 @@
+{
+  "scenario": "outdated_firmware_variant_02",
+  "devices": [
+    {
+      "device_id": "firmware-watch-variant-02",
+      "auditor_findings": ["outdated_firmware"],
+      "monitor_findings": [],
+      "vulnerability_level": "alta",
+      "anomaly_level": "ninguna",
+      "risk": "Medio"
+    }
+  ]
+}

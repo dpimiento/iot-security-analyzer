@@ -8,6 +8,7 @@ from iot_security.main import main, run_assessment
 
 
 SCENARIO_PATH = Path(__file__).parents[1] / "data" / "simulated_scenario.json"
+EVALUATION_SCENARIOS = Path(__file__).parents[1] / "data" / "scenarios"
 
 
 def test_fixture_has_four_simulated_device_types():
@@ -56,6 +57,59 @@ def test_empty_inventory_returns_a_valid_empty_risk_report(tmp_path):
     assert report["devices"] == []
     assert report["overall_risk"] is None
     assert report["unmatched_events"] == []
+
+
+def test_evaluation_scenarios_have_isolated_inputs_expected_labels_and_variants():
+    scenario_names = {
+        "normal",
+        "outdated_firmware",
+        "exposed_service",
+        "network_anomaly",
+        "correlation",
+    }
+
+    for scenario_name in scenario_names:
+        scenario_path = EVALUATION_SCENARIOS / f"{scenario_name}.json"
+        expected_path = EVALUATION_SCENARIOS / "expected" / f"{scenario_name}.json"
+        payload = json.loads(scenario_path.read_text(encoding="utf-8"))
+        expected = json.loads(expected_path.read_text(encoding="utf-8"))
+
+        assert payload["simulation_only"] is True
+        assert all("services" in device for device in payload["devices"])
+        assert all("source" in event for event in payload["events"])
+        assert {device["id"] for device in payload["devices"]} == {
+            device["device_id"] for device in expected["devices"]
+        }
+        assert all({
+            "auditor_findings",
+            "monitor_findings",
+            "vulnerability_level",
+            "anomaly_level",
+            "risk",
+        } <= device.keys() for device in expected["devices"])
+
+        variants = sorted(
+            (EVALUATION_SCENARIOS / "variants").glob(
+                f"{scenario_name}_variant_*.json"
+            )
+        )
+        assert len(variants) >= 2
+        for variant_path in variants:
+            variant_payload = json.loads(variant_path.read_text(encoding="utf-8"))
+            variant_expected_path = (
+                EVALUATION_SCENARIOS
+                / "expected"
+                / f"{variant_path.stem}.json"
+            )
+            variant_expected = json.loads(
+                variant_expected_path.read_text(encoding="utf-8")
+            )
+            assert variant_payload["simulation_only"] is True
+            assert all("services" in device for device in variant_payload["devices"])
+            assert all("source" in event for event in variant_payload["events"])
+            assert {device["id"] for device in variant_payload["devices"]} == {
+                device["device_id"] for device in variant_expected["devices"]
+            }
 
 
 def test_console_report_contains_no_numeric_risk_score(monkeypatch, capsys):

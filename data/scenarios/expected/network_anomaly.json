@@ -1,0 +1,13 @@
+{
+  "scenario": "network_anomaly",
+  "devices": [
+    {
+      "device_id": "network-watch-01",
+      "auditor_findings": [],
+      "monitor_findings": ["unauthorized_source"],
+      "vulnerability_level": "ninguna",
+      "anomaly_level": "alta",
+      "risk": "Medio"
+    }
+  ]
+}

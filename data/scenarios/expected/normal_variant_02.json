@@ -1,0 +1,13 @@
+{
+  "scenario": "normal_variant_02",
+  "devices": [
+    {
+      "device_id": "normal-watch-variant-02",
+      "auditor_findings": [],
+      "monitor_findings": [],
+      "vulnerability_level": "ninguna",
+      "anomaly_level": "ninguna",
+      "risk": "Bajo"
+    }
+  ]
+}

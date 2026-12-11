@@ -1,0 +1,30 @@
+{
+  "scenario_name": "outdated_firmware_variant_01",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "firmware-sensor-variant-01",
+      "name": "Sensor con versión inferior",
+      "device_type": "sensor",
+      "vendor": "Example Sensors",
+      "model": "SENSOR-SIM-4",
+      "firmware_version": "2.4.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 30,
+      "services": [],
+      "protocols": ["IEEE 802.15.4"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "firmware-sensor-variant-01",
+      "event_type": "telemetry_sent",
+      "count": 1,
+      "details": "Telemetría normal variante.",
+      "source": "192.0.2.1",
+      "destination": "192.0.2.32",
+      "timestamp": "2026-01-02T10:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_name": "correlation_variant_01",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "correlated-camera-variant-01",
+      "name": "Cámara con dos causas de firmware y conexión",
+      "device_type": "ip_camera",
+      "vendor": "Example Vision",
+      "model": "CAM-SIM-3",
+      "firmware_version": "0.9.9",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 91,
+      "services": [],
+      "protocols": ["IEEE 802.11 Wi-Fi"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "correlated-camera-variant-01",
+      "event_type": "connection",
+      "count": 1,
+      "details": "Origen alterno no autorizado.",
+      "source": "203.0.113.13",
+      "destination": "192.0.2.38",
+      "timestamp": "2026-01-02T10:00:00Z"
+    }
+  ]
+}

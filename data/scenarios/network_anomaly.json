@@ -1,0 +1,30 @@
+{
+  "scenario_name": "network_anomaly",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "network-watch-01",
+      "name": "Reloj con evento de origen no autorizado",
+      "device_type": "smartwatch",
+      "vendor": "Example Wearables",
+      "model": "WATCH-SIM-2",
+      "firmware_version": "2.2.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 20,
+      "services": [],
+      "protocols": ["Bluetooth LE"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "network-watch-01",
+      "event_type": "connection",
+      "count": 1,
+      "details": "Conexión sintética desde origen no autorizado.",
+      "source": "203.0.113.10",
+      "destination": "192.0.2.23",
+      "timestamp": "2026-01-01T10:00:00Z"
+    }
+  ]
+}

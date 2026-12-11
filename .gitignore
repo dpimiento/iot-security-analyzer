@@ -15,4 +15,6 @@ $RECYCLE.BIN/
 *.egg-info/
 build/
 dist/
+results/
+data/cve_cache.json
 .idea/

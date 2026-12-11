@@ -24,5 +24,6 @@
   "authorized_sources": [
     "192.0.2.1",
     "198.51.100.10"
-  ]
+  ],
+  "login_failed_threshold": 5
 }

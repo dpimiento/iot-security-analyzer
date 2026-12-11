@@ -1,0 +1,13 @@
+{
+  "scenario": "exposed_service_variant_01",
+  "devices": [
+    {
+      "device_id": "service-sensor-variant-01",
+      "auditor_findings": ["exposed_service"],
+      "monitor_findings": [],
+      "vulnerability_level": "media",
+      "anomaly_level": "ninguna",
+      "risk": "Medio"
+    }
+  ]
+}

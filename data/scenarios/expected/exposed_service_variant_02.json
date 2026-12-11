@@ -1,0 +1,13 @@
+{
+  "scenario": "exposed_service_variant_02",
+  "devices": [
+    {
+      "device_id": "service-tv-variant-02",
+      "auditor_findings": ["exposed_service"],
+      "monitor_findings": [],
+      "vulnerability_level": "media",
+      "anomaly_level": "ninguna",
+      "risk": "Medio"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_name": "correlation_variant_02",
+  "simulation_only": true,
+  "devices": [
+    {
+      "id": "correlated-watch-variant-02",
+      "name": "Reloj con versión inferior y conexión",
+      "device_type": "smartwatch",
+      "vendor": "Example Wearables",
+      "model": "WATCH-SIM-2",
+      "firmware_version": "2.1.0",
+      "uses_default_password": false,
+      "network_segment": "iot",
+      "last_update_days": 60,
+      "services": [],
+      "protocols": ["Bluetooth LE"]
+    }
+  ],
+  "events": [
+    {
+      "device_id": "correlated-watch-variant-02",
+      "event_type": "connection",
+      "count": 1,
+      "details": "Origen alterno no autorizado.",
+      "source": "203.0.113.14",
+      "destination": "192.0.2.39",
+      "timestamp": "2026-01-02T10:00:00Z"
+    }
+  ]
+}
