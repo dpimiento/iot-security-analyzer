@@ -68,9 +68,22 @@ for result in report["devices"]:
                 st.write("Recomendación:", finding["recommendation"])
                 st.json(finding["evidence"])
 
-        st.markdown("**Referencias CVE**")
+        st.markdown("**Referencias CVE (no confirmadas)**")
         if not result["cve_references"]:
             st.write("Sin referencias.")
+        else:
+            st.caption(
+                "Las referencias CVE no están verificadas contra el producto y la versión; "
+                "no se presentan como vulnerabilidades detectadas."
+            )
+            if any(
+                vulnerability["cve_id"].startswith("CVE-SIM-")
+                for vulnerability in result["cve_references"]
+            ):
+                st.caption(
+                    "Las CVE-SIM-* son simuladas e ilustrativas por tipo de dispositivo; "
+                    "no representan vulnerabilidades detectadas para este producto o firmware."
+                )
         for vulnerability in result["cve_references"]:
             st.write(
                 f'{vulnerability["cve_id"]} ({vulnerability["source"]}, '

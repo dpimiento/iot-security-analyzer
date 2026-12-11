@@ -1,5 +1,6 @@
 """Correlates simulated audit findings and anomalies by device identity."""
 
+import json
 from collections import Counter, defaultdict
 from dataclasses import asdict
 
@@ -51,6 +52,18 @@ def _finding_event_key(finding: Finding) -> tuple:
         evidence.get("source", ""),
         evidence.get("destination", ""),
         evidence.get("timestamp", ""),
+    )
+
+
+def _finding_alert_key(finding: Finding) -> tuple:
+    return (
+        finding.agent,
+        finding.device_id,
+        finding.title,
+        finding.description,
+        finding.recommendation,
+        finding.severity,
+        json.dumps(finding.evidence, sort_keys=True),
     )
 
 
@@ -168,12 +181,17 @@ class AnalystAgent:
         for event in events or []:
             if event.device_id in inventory_ids:
                 continue
+            alerts = []
+            seen_alerts = set()
+            for finding in anomalies_by_event.get(_event_key(event), []):
+                alert_key = _finding_alert_key(finding)
+                if alert_key in seen_alerts:
+                    continue
+                seen_alerts.add(alert_key)
+                alerts.append(_finding_payload(finding))
             unmatched_events.append({
                 **asdict(event),
-                "alerts": [
-                    _finding_payload(finding)
-                    for finding in anomalies_by_event.get(_event_key(event), [])
-                ],
+                "alerts": alerts,
             })
 
         overall_risk = max(

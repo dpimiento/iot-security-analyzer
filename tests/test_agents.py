@@ -337,6 +337,31 @@ def test_analyst_preserves_inventory_findings_and_reports_orphan_events_with_ale
     assert report["unmatched_events"][1]["alerts"] == []
 
 
+def test_identical_unmatched_events_do_not_repeat_alerts():
+    current_device = device(
+        uses_default_password=False,
+        last_update_days=1,
+        network_segment="iot",
+    )
+    event = Event(
+        "not-in-inventory",
+        "connection",
+        source="203.0.113.10",
+        destination="192.0.2.20",
+        timestamp="2026-01-02T03:04:05Z",
+    )
+    duplicate_events = [event, event]
+    findings = MonitorAgent().assess(duplicate_events)
+
+    report = AnalystAgent(CVEService()).analyze(
+        findings, [current_device], duplicate_events
+    )
+
+    unmatched_events = report["unmatched_events"]
+    assert len(unmatched_events) == 2
+    assert [len(event["alerts"]) for event in unmatched_events] == [1, 1]
+
+
 def test_analyst_accepts_empty_inventory_and_does_not_assign_orphan_risk():
     orphan_event = Event("missing-device", "telemetry_sent", details="Datos simulados.")
     report = AnalystAgent(CVEService()).analyze([], [], [orphan_event])

@@ -25,3 +25,7 @@ def test_dashboard_renders_the_simulated_assessment():
     assert int(app.metric[2].value) == expected_report["total_findings"]
     assert len(app.expander) == expected_report["total_devices"]
     assert "Puntuación máxima" not in [metric.label for metric in app.metric]
+    captions = " ".join(caption.value for caption in app.caption)
+    assert "CVE-SIM" in captions
+    assert "ilustrativas por tipo de dispositivo" in captions
+    assert "vulnerabilidades detectadas" in captions
