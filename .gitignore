@@ -15,4 +15,5 @@ $RECYCLE.BIN/
 *.egg-info/
 build/
 dist/
+results/
 .idea/
